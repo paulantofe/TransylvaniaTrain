@@ -13,7 +13,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:generate": "npm run prisma:generate --workspace backend",
-    "db:validate": "npm run prisma:validate --workspace backend"
+    "db:validate": "npm run prisma:validate --workspace backend",
+    "db:seed": "npm run prisma:seed --workspace backend"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
