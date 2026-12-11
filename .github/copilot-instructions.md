@@ -29,6 +29,8 @@ The application should support:
 - Backend: Node.js.
 - Database: PostgreSQL.
 - Hosting: the backend server and PostgreSQL database run together on a real headless Arch Linux laptop.
+- The repository is a monorepo with `frontend/` and `backend/` applications.
+- Use TypeScript for application code and Prisma for backend database access.
 
 ## Development guidance
 
@@ -37,3 +39,6 @@ The application should support:
 - Preserve a clean user experience for both reservation users and administrators.
 - Treat the architecture, coding conventions, and validation workflow as evolving project decisions; define them collaboratively during planning sessions.
 - Do not assume production-scale infrastructure or requirements unless explicitly requested.
+- Keep procedural setup instructions in `docs/`; keep this file focused on stable project-wide guidance.
+- Add concise responsibility comments to source files when introducing new scaffold or placeholder modules.
+- Before submitting changes, run the relevant workspace type-check, build, formatting, and Prisma validation commands documented in `README.md`.
