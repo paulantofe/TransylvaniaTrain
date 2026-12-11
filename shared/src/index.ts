@@ -6,6 +6,7 @@ export {
   UserRole,
 } from './types';
 export type {
+  Booking,
   Departure,
   Passenger,
   Reservation,

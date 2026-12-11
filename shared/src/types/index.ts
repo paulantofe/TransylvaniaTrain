@@ -1,5 +1,6 @@
 export { UserRole } from './User';
 export type { User } from './User';
+export type { Booking } from './Booking';
 export { TrainStatus } from './Train';
 export type { Train } from './Train';
 export { DepartureStatus } from './Departure';

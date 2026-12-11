@@ -6,3 +6,113 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum TrainStatus {
+  ACTIVE
+  MAINTENANCE
+  INACTIVE
+}
+
+enum DepartureStatus {
+  SCHEDULED
+  CANCELLED
+  COMPLETED
+}
+
+enum ReservationStatus {
+  CONFIRMED
+  CANCELLED
+  USED
+  EXPIRED
+}
+
+model User {
+  id        String    @id @default(uuid())
+  firstName String
+  lastName  String
+  email     String    @unique
+  role      UserRole  @default(CUSTOMER)
+  bookings  Booking[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Passenger {
+  id           String        @id @default(uuid())
+  firstName    String
+  lastName     String
+  email        String
+  reservations Reservation[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Booking {
+  id           String        @id @default(uuid())
+  userId       String?
+  user         User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  reservations Reservation[]
+  createdAt    DateTime      @default(now())
+}
+
+model Train {
+  id         String      @id @default(uuid())
+  name       String
+  status     TrainStatus @default(ACTIVE)
+  seats      Seat[]
+  departures Departure[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+}
+
+model Seat {
+  id           String        @id @default(uuid())
+  trainId      String
+  train        Train         @relation(fields: [trainId], references: [id], onDelete: Cascade)
+  seatNumber   String
+  reservations Reservation[]
+
+  @@unique([trainId, seatNumber])
+}
+
+model Departure {
+  id            String          @id @default(uuid())
+  trainId       String
+  train         Train           @relation(fields: [trainId], references: [id], onDelete: Cascade)
+  departureTime DateTime
+  arrivalTime   DateTime
+  status        DepartureStatus @default(SCHEDULED)
+  reservations  Reservation[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([trainId, departureTime])
+}
+
+model Reservation {
+  id          String            @id @default(uuid())
+  bookingId   String
+  booking     Booking           @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  passengerId String
+  passenger   Passenger         @relation(fields: [passengerId], references: [id], onDelete: Restrict)
+  departureId String
+  departure   Departure         @relation(fields: [departureId], references: [id], onDelete: Cascade)
+  seatId      String
+  seat        Seat              @relation(fields: [seatId], references: [id], onDelete: Cascade)
+  qrToken     String            @unique
+  status      ReservationStatus @default(CONFIRMED)
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@unique([departureId, seatId])
+  @@index([bookingId])
+  @@index([passengerId])
+  @@index([departureId])
+}
