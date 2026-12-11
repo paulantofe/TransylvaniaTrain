@@ -10,6 +10,7 @@ export type Reservation = {
   passengerId: string;
   bookedByUserId?: string;
   departureId: string;
+  qrToken: string;
   status: ReservationStatus;
   createdAt: string;
 };
