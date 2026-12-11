@@ -8,3 +8,7 @@
            - className?: string indicating optional CSS classes for the container
  * Note: this component should be purely presentational and not handle application logic. The data is received from the parent component.
  */
+
+export function PageContainer() {
+    
+}

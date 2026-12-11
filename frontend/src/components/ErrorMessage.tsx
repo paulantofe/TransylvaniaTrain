@@ -8,3 +8,7 @@
            - fullPage?: boolean indicating if the error message should take up the full page width
  * Note: this component should be purely presentational and not handle application logic. The data is received from the parent component.
  */
+
+export function ErrorMessage() {
+    
+}

@@ -13,3 +13,7 @@
            - onClick?: Action executed when clicked
  * Note: this component should be purely presentational and not handle application logic. The data is received from the parent component.
  */
+
+export function Button() {
+    
+}
