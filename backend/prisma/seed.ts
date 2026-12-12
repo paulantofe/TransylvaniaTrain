@@ -1,6 +1,15 @@
+import { randomBytes, scrypt as scryptCallback } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
+import { promisify } from 'node:util';
 
 const prisma = new PrismaClient();
+const scrypt = promisify(scryptCallback);
+
+async function hashPassword(password: string) {
+  const salt = randomBytes(16);
+  const derivedKey = (await scrypt(password, salt, 64)) as Buffer;
+  return `${salt.toString('hex')}:${derivedKey.toString('hex')}`;
+}
 
 function dateAt(daysFromToday: number, hour: number, minute = 0) {
   const date = new Date();
@@ -143,6 +152,7 @@ async function main() {
       firstName: 'Alex',
       lastName: 'Administrator',
       email: 'admin@transylvaniatrain.local',
+      passwordHash: await hashPassword('change-me'),
       role: 'ADMIN',
     },
   });
@@ -155,6 +165,7 @@ async function main() {
       firstName: 'Maria',
       lastName: 'Customer',
       email: 'maria@transylvaniatrain.local',
+      passwordHash: await hashPassword('change-me'),
       role: 'CUSTOMER',
     },
   });
