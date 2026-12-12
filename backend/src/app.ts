@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import { env } from './config/env.js';
 import { errorMiddleware } from './middlewares/error.middleware.js';
+import { departureRouter } from './routes/departure.routes.js';
 import { healthRouter } from './routes/health.routes.js';
 import { trainRouter } from './routes/train.routes.js';
 import { userRouter } from './routes/user.routes.js';
@@ -15,6 +16,7 @@ export function createApp() {
   app.use('/health', healthRouter);
   app.use('/api/trains', trainRouter);
   app.use('/api/users', userRouter);
+  app.use('/api/departures', departureRouter);
   app.use(errorMiddleware);
 
   return app;
