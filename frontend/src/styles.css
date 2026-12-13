@@ -25,7 +25,125 @@ body {
 .app-shell {
   max-width: 720px;
   margin: 0 auto;
-  padding: 8rem 2rem;
+  padding: 6rem 2rem;
+}
+
+.navbar {
+  background: rgb(255 255 255 / 96%);
+  border-bottom: 1px solid #dfe6f1;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.navbar__inner {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 auto;
+  max-width: 1120px;
+  min-height: 4.25rem;
+  padding: 0.75rem 2rem;
+}
+
+.navbar__brand {
+  align-items: center;
+  color: #172033;
+  display: inline-flex;
+  font-weight: 800;
+  gap: 0.65rem;
+  text-decoration: none;
+}
+
+.navbar__brand-mark {
+  align-items: center;
+  background: #335cbb;
+  border-radius: 0.65rem;
+  color: #ffffff;
+  display: inline-flex;
+  font-size: 0.75rem;
+  height: 2.25rem;
+  justify-content: center;
+  letter-spacing: 0.04em;
+  width: 2.25rem;
+}
+
+.navbar__links {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  justify-content: flex-end;
+}
+
+.navbar__link {
+  border-radius: 0.55rem;
+  color: #526078;
+  font-size: 0.92rem;
+  font-weight: 700;
+  padding: 0.55rem 0.65rem;
+  text-decoration: none;
+}
+
+.navbar__link:hover {
+  background: #edf2fb;
+  color: #335cbb;
+}
+
+.navbar__link:focus-visible,
+.navbar__brand:focus-visible {
+  outline: 3px solid rgb(51 92 187 / 30%);
+  outline-offset: 3px;
+}
+
+.navbar__link--action {
+  background: #335cbb;
+  color: #ffffff;
+  box-shadow: 0 0.25rem 0.75rem rgb(51 92 187 / 18%);
+  padding-inline: 1rem;
+}
+
+.navbar__link--action:hover {
+  background: #284b9d;
+  color: #ffffff;
+}
+
+.navbar__user {
+  color: #335cbb;
+  font-size: 0.92rem;
+  font-weight: 800;
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .navbar__inner {
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding-inline: 1rem;
+  }
+
+  .navbar__links {
+    gap: 0.25rem 0.35rem;
+  }
+
+  .navbar__link {
+    padding-inline: 0.45rem;
+  }
+
+  .navbar__link--action {
+    padding-inline: 0.75rem;
+  }
+
+  .navbar__user {
+    display: none;
+  }
+
+  .card-demo {
+    grid-template-columns: 1fr;
+  }
 }
 
 .eyebrow {
@@ -57,6 +175,40 @@ p {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+.card-demo {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid #dfe6f1;
+  border-radius: 1rem;
+  box-shadow: 0 0.5rem 1.5rem rgb(23 32 51 / 8%);
+  padding: 1.25rem;
+}
+
+.card__title {
+  margin: 0;
+  color: #172033;
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+.app-shell .card__title {
+  margin: 0;
+}
+
+.card__content {
+  margin-top: 0.75rem;
+}
+
+.card__content p {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
 }
 
 .button {

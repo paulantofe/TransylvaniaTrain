@@ -1,13 +1,22 @@
-// Card Component
-/*
- * Purpose: Provide a reusable card component for displaying content in a structured format.
- * Examples: - displaying train details
-             - showing user reservations
-             - presenting administrative options
- * Inputs: - children: React.ReactNode indicating the content inside the card
-           - title?: string indicating the title of the card
-           - className?: string indicating optional CSS classes for the card
- * Note: this component should be purely presentational and not handle application logic. The data is received from the parent component.
- */
+import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 
-export function Card() {}
+export interface CardProps extends HTMLAttributes<HTMLDivElement> {
+  title?: string;
+  children: ReactNode;
+}
+
+// Provide a reusable presentational container for train and reservation content.
+export const Card = forwardRef<HTMLDivElement, CardProps>(
+  ({ title, children, className = '', ...props }, ref) => {
+    const classes = ['card', className].filter(Boolean).join(' ');
+
+    return (
+      <div ref={ref} className={classes} {...props}>
+        {title && <h2 className="card__title">{title}</h2>}
+        <div className="card__content">{children}</div>
+      </div>
+    );
+  },
+);
+
+Card.displayName = 'Card';
