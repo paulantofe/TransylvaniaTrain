@@ -47,3 +47,137 @@ p {
   font-size: 1.1rem;
   line-height: 1.7;
 }
+
+.app-shell h2 {
+  margin: 3rem 0 1rem;
+}
+
+.button-demo {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.button {
+  --button-bg: #335cbb;
+  --button-border: #335cbb;
+  --button-color: #ffffff;
+  --button-hover: #284b9d;
+  align-items: center;
+  border: 1px solid var(--button-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.25rem 0.75rem rgb(51 92 187 / 18%);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 700;
+  gap: 0.55rem;
+  justify-content: center;
+  line-height: 1.2;
+  min-width: 7rem;
+  position: relative;
+  text-decoration: none;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--button-hover);
+  border-color: var(--button-hover);
+  box-shadow: 0 0.45rem 1rem rgb(51 92 187 / 24%);
+  transform: translateY(-1px);
+}
+
+.button:active:not(:disabled) {
+  box-shadow: 0 0.2rem 0.5rem rgb(51 92 187 / 18%);
+  transform: translateY(0);
+}
+
+.button:focus-visible {
+  outline: 3px solid rgb(51 92 187 / 30%);
+  outline-offset: 3px;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.button--primary {
+  background: var(--button-bg);
+  color: var(--button-color);
+}
+
+.button--secondary {
+  --button-bg: #ffffff;
+  --button-border: #cbd5e7;
+  --button-color: #335cbb;
+  --button-hover: #edf2fb;
+  box-shadow: 0 0.2rem 0.65rem rgb(23 32 51 / 8%);
+}
+
+.button--danger {
+  --button-bg: #c0394b;
+  --button-border: #c0394b;
+  --button-color: #ffffff;
+  --button-hover: #a92d3e;
+  box-shadow: 0 0.25rem 0.75rem rgb(192 57 75 / 18%);
+}
+
+.button--ghost {
+  --button-bg: transparent;
+  --button-border: transparent;
+  --button-color: #335cbb;
+  --button-hover: #e8eefb;
+  box-shadow: none;
+}
+
+.button--small {
+  font-size: 0.85rem;
+  min-height: 2.25rem;
+  padding: 0.55rem 0.85rem;
+}
+
+.button--medium {
+  font-size: 0.95rem;
+  min-height: 2.75rem;
+  padding: 0.7rem 1.15rem;
+}
+
+.button--large {
+  font-size: 1.05rem;
+  min-height: 3.25rem;
+  padding: 0.85rem 1.45rem;
+}
+
+.button__content {
+  align-items: center;
+  display: inline-flex;
+}
+
+.button__spinner {
+  animation: button-spin 700ms linear infinite;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  border-right-color: transparent;
+  height: 1em;
+  width: 1em;
+}
+
+@keyframes button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .button__spinner {
+    animation: none;
+    transition: none;
+  }
+}
