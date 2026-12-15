@@ -57,7 +57,7 @@ body {
 .navbar__inner {
   align-items: center;
   display: flex;
-  justify-content: space-between;
+  gap: 1.5rem;
   margin: 0 auto;
   max-width: 1120px;
   min-height: 4.25rem;
@@ -81,12 +81,42 @@ body {
   width: 2.25rem;
 }
 
+.navbar__main-links {
+  display: flex;
+  flex: 1;
+}
+
+.navbar__actions {
+  align-items: center;
+  display: flex;
+  gap: 1.25rem;
+}
+
 .navbar__links {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem 1rem;
   justify-content: flex-end;
+}
+
+.navbar__language {
+  align-items: center;
+  color: var(--color-muted);
+  display: flex;
+  font-size: 0.82rem;
+  font-weight: 800;
+  gap: 0.35rem;
+}
+
+.navbar__language-link {
+  color: var(--color-muted);
+  text-decoration: none;
+}
+
+.navbar__language-link:hover,
+.navbar__language-link--active {
+  color: var(--color-secondary);
 }
 
 .navbar__link {
@@ -131,11 +161,44 @@ body {
   white-space: nowrap;
 }
 
+.navbar__secondary {
+  border-top: 1px solid rgb(217 205 185 / 65%);
+}
+
+.navbar__secondary-inner {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  justify-content: center;
+  margin: 0 auto;
+  max-width: 1120px;
+  padding: 0.65rem 2rem;
+}
+
+.navbar__secondary-link {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.35rem 0.5rem;
+  text-decoration: none;
+}
+
+.navbar__secondary-link:hover {
+  color: var(--color-secondary);
+}
+
 @media (max-width: 720px) {
   .navbar__inner {
     align-items: flex-start;
     gap: 0.75rem;
     padding-inline: 1rem;
+  }
+
+  .navbar__actions {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: flex-end;
   }
 
   .navbar__links {
@@ -152,6 +215,11 @@ body {
 
   .navbar__user {
     display: none;
+  }
+
+  .navbar__secondary-inner {
+    gap: 0.15rem 0.5rem;
+    padding-inline: 0.75rem;
   }
 
   .card-demo {
