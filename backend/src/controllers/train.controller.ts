@@ -111,6 +111,19 @@ export async function activateTrain(
   }
 }
 
+export async function deleteTrain(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
+  try {
+    await trainService.deleteTrain(readRouteParam(request.params.id));
+    response.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}
+
 function asRecord(value: unknown): Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new AppError('Request body must be a JSON object.', 400);

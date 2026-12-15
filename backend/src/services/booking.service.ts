@@ -67,10 +67,7 @@ export async function createBooking(input: CreateBookingInput) {
     ({ departureId, seatId }) => `${departureId}:${seatId}`,
   );
   if (new Set(requestedSeats).size !== requestedSeats.length) {
-    throw new AppError(
-      'A seat can only be reserved once per departure.',
-      409,
-    );
+    throw new AppError('A seat can only be reserved once per departure.', 409);
   }
 
   try {
@@ -133,59 +130,82 @@ export async function createBooking(input: CreateBookingInput) {
           reservation.expiresAt ??
           new Date(departure.arrivalTime.getTime() + 15 * 60 * 1000);
         if (expiresAt <= new Date()) {
-          throw new AppError('Reservation expiration must be in the future.', 400);
+          throw new AppError(
+            'Reservation expiration must be in the future.',
+            400,
+          );
         }
 
         reservations.push({
-          passenger: { connect: { id: reservation.passengerId } },
-          departure: { connect: { id: reservation.departureId } },
-          seat: { connect: { id: reservation.seatId } },
+          passengerId: reservation.passengerId,
+          departureId: reservation.departureId,
+          seatId: reservation.seatId,
           qrToken: randomUUID(),
           expiresAt,
         });
       }
 
-      const data: Prisma.BookingCreateInput = {
-        ...(input.userId
-          ? { user: { connect: { id: input.userId } } }
-          : {}),
-        reservations: { create: reservations },
-      };
+      const booking = await transaction.booking.create({
+        data: {
+          ...(input.userId ? { user: { connect: { id: input.userId } } } : {}),
+        },
+      });
 
-      return transaction.booking.create({
-        data,
+      for (const reservation of reservations) {
+        const existing = await transaction.reservation.findUnique({
+          where: {
+            departureId_seatId: {
+              departureId: reservation.departureId,
+              seatId: reservation.seatId,
+            },
+          },
+          select: { id: true, status: true },
+        });
+
+        if (
+          existing &&
+          (existing.status === ReservationStatus.CONFIRMED ||
+            existing.status === ReservationStatus.USED)
+        ) {
+          throw new AppError(
+            'One or more selected seats are already reserved.',
+            409,
+          );
+        }
+
+        if (existing) {
+          await transaction.reservation.update({
+            where: { id: existing.id },
+            data: {
+              bookingId: booking.id,
+              passengerId: reservation.passengerId,
+              qrToken: reservation.qrToken,
+              expiresAt: reservation.expiresAt,
+              status: ReservationStatus.CONFIRMED,
+              usedAt: null,
+            },
+          });
+        } else {
+          await transaction.reservation.create({
+            data: { ...reservation, bookingId: booking.id },
+          });
+        }
+      }
+
+      return transaction.booking.findUniqueOrThrow({
+        where: { id: booking.id },
         include: bookingDetails,
       });
     });
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === 'P2002'
+      (error.code === 'P2002' || error.code === 'P2034')
     ) {
-      throw new AppError('One or more selected seats are already reserved.', 409);
-    }
-
-    throw error;
-  }
-}
-
-export async function cancelReservation(id: string) {
-  try {
-    return await prisma.reservation.update({
-      where: { id, status: ReservationStatus.CONFIRMED },
-      data: { status: ReservationStatus.CANCELLED },
-      include: {
-        passenger: true,
-        departure: true,
-        seat: true,
-      },
-    });
-  } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === 'P2025'
-    ) {
-      throw new AppError('Confirmed reservation not found.', 404);
+      throw new AppError(
+        'One or more selected seats are already reserved.',
+        409,
+      );
     }
 
     throw error;

@@ -22,7 +22,8 @@ TransylvaniaTrain is a university train-reservation web application developed by
 
 1. Install Node.js 20 or newer and npm.
 2. Clone the repository and run `npm install` from the repository root.
-3. Copy `backend/.env.example` to `backend/.env` and set `DATABASE_URL`.
+3. Copy `backend/.env.example` to `backend/.env`, then set `DATABASE_URL` and
+   a random `AUTH_TOKEN_SECRET` of at least 32 characters.
 4. Start both applications with `npm run dev`.
 5. Open the frontend at `http://localhost:5173`.
 6. Check the backend at `http://localhost:3000/health`.
@@ -43,4 +44,8 @@ npm run db:validate
 
 ## Project status
 
-The current scaffold establishes application boundaries and development tooling. Reservation, authentication, train management, seat management, QR generation, and QR validation behavior will be designed and implemented in later phases.
+The backend now implements authentication, user and passenger management,
+train and seat management, departures, seat reservations, QR generation, and
+administrator QR validation. Route handlers remain responsible for HTTP input
+and response handling, while business rules and Prisma access live in service
+modules under `backend/src/services/`.

@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import { UserRole } from '@prisma/client';
 import { AppError } from '../errors/app-error.js';
 import * as bookingService from '../services/booking.service.js';
 
@@ -8,7 +9,14 @@ export async function getBookings(
   next: NextFunction,
 ) {
   try {
-    const userId = readOptionalString(request.query.userId);
+    if (!request.authUser) {
+      throw new AppError('Authentication required.', 401);
+    }
+
+    const userId =
+      request.authUser.role === UserRole.ADMIN
+        ? readOptionalString(request.query.userId)
+        : request.authUser.id;
     const bookings = await bookingService.listBookings({ userId });
     response.json(bookings);
   } catch (error) {
@@ -25,6 +33,12 @@ export async function getBookingById(
     const booking = await bookingService.getBookingById(
       readRouteParam(request.params.id),
     );
+    if (
+      request.authUser?.role !== UserRole.ADMIN &&
+      booking.userId !== request.authUser?.id
+    ) {
+      throw new AppError('You cannot access this booking.', 403);
+    }
     response.json(booking);
   } catch (error) {
     next(error);
@@ -39,8 +53,17 @@ export async function createBooking(
   try {
     const body = asRecord(request.body);
     const reservations = readReservations(body.reservations);
+    const requestedUserId = readOptionalString(body.userId);
+    let userId = requestedUserId;
+
+    if (request.authUser?.role === UserRole.CUSTOMER) {
+      userId = request.authUser.id;
+    } else if (!request.authUser && requestedUserId) {
+      throw new AppError('Authentication is required to book for a user.', 401);
+    }
+
     const booking = await bookingService.createBooking({
-      userId: readOptionalString(body.userId),
+      userId,
       reservations,
     });
 
@@ -50,22 +73,9 @@ export async function createBooking(
   }
 }
 
-export async function cancelReservation(
-  request: Request,
-  response: Response,
-  next: NextFunction,
-) {
-  try {
-    const reservation = await bookingService.cancelReservation(
-      readRouteParam(request.params.id),
-    );
-    response.json(reservation);
-  } catch (error) {
-    next(error);
-  }
-}
-
-function readReservations(value: unknown): bookingService.CreateBookingInput['reservations'] {
+function readReservations(
+  value: unknown,
+): bookingService.CreateBookingInput['reservations'] {
   if (!Array.isArray(value) || value.length === 0) {
     throw new AppError('reservations must be a non-empty array.', 400);
   }

@@ -6,9 +6,11 @@ import {
   getUsers,
   updateUser,
 } from '../controllers/user.controller.js';
+import { authenticate, requireAdmin } from '../middlewares/auth.middleware.js';
 
 export const userRouter = Router();
 
+userRouter.use(authenticate, requireAdmin);
 userRouter.get('/', getUsers);
 userRouter.get('/:id', getUserById);
 userRouter.post('/', createUser);

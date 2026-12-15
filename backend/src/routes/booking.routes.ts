@@ -1,14 +1,16 @@
 import { Router } from 'express';
 import {
-  cancelReservation,
   createBooking,
   getBookingById,
   getBookings,
 } from '../controllers/booking.controller.js';
+import {
+  authenticate,
+  authenticateOptional,
+} from '../middlewares/auth.middleware.js';
 
 export const bookingRouter = Router();
 
-bookingRouter.get('/', getBookings);
-bookingRouter.get('/:id', getBookingById);
-bookingRouter.post('/', createBooking);
-bookingRouter.post('/reservations/:id/cancel', cancelReservation);
+bookingRouter.get('/', authenticate, getBookings);
+bookingRouter.get('/:id', authenticate, getBookingById);
+bookingRouter.post('/', authenticateOptional, createBooking);

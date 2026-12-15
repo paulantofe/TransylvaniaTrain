@@ -120,6 +120,24 @@ export async function activateTrain(id: string) {
   return updateTrain(id, { status: TrainStatus.ACTIVE });
 }
 
+export async function deleteTrain(id: string) {
+  try {
+    return await prisma.train.delete({
+      where: { id },
+      include: trainDetails,
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2025'
+    ) {
+      throw new AppError('Train not found.', 404);
+    }
+
+    throw error;
+  }
+}
+
 function validateName(name: string) {
   if (name.length === 0) {
     throw new AppError('Train name is required.', 400);
