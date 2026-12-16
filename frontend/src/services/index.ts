@@ -1,9 +1,8 @@
-import type { AuthResult, AuthUser } from '../types';
+import type { AuthResult, AuthUser, Train, TrainStatus } from '../types';
 
-const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000').replace(
-  /\/$/,
-  '',
-);
+const API_URL = (
+  import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
+).replace(/\/$/, '');
 
 async function request<T>(
   path: string,
@@ -61,4 +60,51 @@ export function register(input: {
 
 export function getCurrentUser(token: string) {
   return request<AuthUser>('/api/auth/me', {}, token);
+}
+
+export function getTrains(token: string) {
+  return request<Train[]>('/api/trains', {}, token);
+}
+
+export function createTrain(
+  token: string,
+  input: { name: string; seatNumbers: string[] },
+) {
+  return request<Train>(
+    '/api/trains',
+    {
+      method: 'POST',
+      body: JSON.stringify(input),
+    },
+    token,
+  );
+}
+
+export function updateTrain(
+  token: string,
+  id: string,
+  input: { name?: string; status?: TrainStatus },
+) {
+  return request<Train>(
+    `/api/trains/${id}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    },
+    token,
+  );
+}
+
+export function setTrainStatus(token: string, id: string, active: boolean) {
+  return request<Train>(
+    `/api/trains/${id}/${active ? 'activate' : 'deactivate'}`,
+    {
+      method: 'POST',
+    },
+    token,
+  );
+}
+
+export function deleteTrain(token: string, id: string) {
+  return request<void>(`/api/trains/${id}`, { method: 'DELETE' }, token);
 }

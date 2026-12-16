@@ -14,3 +14,25 @@ export interface AuthResult {
   user: AuthUser;
   token: string;
 }
+
+export type TrainStatus = 'ACTIVE' | 'MAINTENANCE' | 'INACTIVE';
+
+export interface Train {
+  id: string;
+  name: string;
+  status: TrainStatus;
+  createdAt: string;
+  updatedAt: string;
+  seats?: TrainSeat[];
+  departures?: TrainDeparture[];
+}
+
+export interface TrainSeat {
+  id: string;
+  number: string;
+}
+
+export interface TrainDeparture {
+  id: string;
+  departureTime: string;
+}

@@ -428,6 +428,101 @@ body {
   }
 }
 
+.success-message {
+  background: var(--color-success-tint);
+  border: 1px solid rgb(47 93 80 / 26%);
+  border-radius: 0.75rem;
+  color: var(--color-secondary);
+  margin-bottom: 1rem;
+  padding: 0.8rem 1rem;
+}
+
+.admin-page {
+  margin: 0 auto;
+  max-width: 64rem;
+  padding: 3rem 2rem 6rem;
+}
+
+.admin-page__header {
+  align-items: end;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+
+.admin-page__header h1 {
+  margin-bottom: 0.75rem;
+}
+
+.admin-page__header p:last-child {
+  margin: 0;
+}
+
+.admin-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.admin-form .button {
+  justify-self: start;
+}
+
+.admin-page__list {
+  margin-top: 3rem;
+}
+
+.admin-page__list h2 {
+  margin-top: 0;
+}
+
+.train-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.train-list__item {
+  display: grid;
+  gap: 1rem;
+}
+
+.train-list__details {
+  align-items: start;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.train-list__details p {
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.status-badge {
+  border-radius: 999px;
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  margin-top: 0.45rem;
+  padding: 0.25rem 0.55rem;
+  text-transform: uppercase;
+}
+
+.status-badge--active {
+  background: var(--color-success-tint);
+  color: var(--color-secondary);
+}
+
+.status-badge--maintenance {
+  background: rgb(224 169 59 / 22%);
+  color: #7d5a12;
+}
+
+.status-badge--inactive {
+  background: rgb(179 38 30 / 10%);
+  color: var(--color-error);
+}
+
 @media (max-width: 720px) {
   .auth-page {
     padding-inline: 1rem;
@@ -525,6 +620,14 @@ body {
 
   .contact-page__details {
     grid-template-columns: 1fr;
+  }
+
+  .admin-page {
+    padding-inline: 1rem;
+  }
+
+  .train-list__details {
+    flex-direction: column;
   }
 }
 

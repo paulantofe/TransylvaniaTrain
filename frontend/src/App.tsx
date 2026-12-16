@@ -1,7 +1,18 @@
 import './styles.css';
 import { useEffect, useState } from 'react';
-import { Button, LoadingSpinner, Navbar, PageContainer } from './components';
-import { ContactPage, LoginPage, RegisterPage } from './pages';
+import {
+  Button,
+  ErrorMessage,
+  LoadingSpinner,
+  Navbar,
+  PageContainer,
+} from './components';
+import {
+  ContactPage,
+  LoginPage,
+  ManageTrainsPage,
+  RegisterPage,
+} from './pages';
 import { getCurrentUser, login, register } from './services';
 import type { AuthResult, AuthUser } from './types';
 
@@ -68,6 +79,24 @@ export function App() {
         <LoginPage onLogin={completeAuthentication} login={login} />
       ) : path === '/register' ? (
         <RegisterPage onRegister={completeAuthentication} register={register} />
+      ) : path === '/admin/trains' ? (
+        user?.role === 'ADMIN' ? (
+          <ManageTrainsPage
+            token={localStorage.getItem('transylvania_train_auth') ?? ''}
+          />
+        ) : (
+          <PageContainer className="app-shell">
+            <ErrorMessage
+              fullPage
+              label="Admin access required"
+              message={
+                user
+                  ? 'You do not have permission to manage trains.'
+                  : 'Please log in with an administrator account to continue.'
+              }
+            />
+          </PageContainer>
+        )
       ) : path === '/contact' ? (
         <ContactPage />
       ) : (
