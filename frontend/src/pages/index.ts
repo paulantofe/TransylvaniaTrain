@@ -1,2 +1,2 @@
-// Export route-level pages from this directory.
-export {};
+export { LoginPage } from './LoginPage';
+export { RegisterPage } from './RegisterPage';

@@ -250,6 +250,12 @@ body {
   color: #ffffff;
 }
 
+.navbar__logout {
+  border-width: 1px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
 .navbar__user {
   color: var(--color-secondary);
   font-size: 0.92rem;
@@ -363,6 +369,14 @@ body {
 }
 
 @media (max-width: 720px) {
+  .auth-page {
+    padding-inline: 1rem;
+  }
+
+  .auth-form__row {
+    grid-template-columns: 1fr;
+  }
+
   .navbar {
     position: static;
   }
@@ -517,6 +531,48 @@ p {
 .text-input__control:disabled {
   cursor: not-allowed;
   opacity: 0.58;
+}
+
+.auth-page {
+  margin: 0 auto;
+  max-width: 32rem;
+  padding: 4rem 1.5rem 6rem;
+}
+
+.auth-page .card {
+  width: 100%;
+}
+
+.auth-page__intro {
+  margin-top: -0.25rem;
+}
+
+.auth-form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.auth-form__row {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.auth-form .button {
+  margin-top: 0.25rem;
+  width: 100%;
+}
+
+.auth-page__footer {
+  font-size: 0.95rem;
+  margin: 1.25rem 0 0;
+  text-align: center;
+}
+
+.auth-page__footer a {
+  color: var(--color-secondary);
+  font-weight: 800;
 }
 
 .error-message {

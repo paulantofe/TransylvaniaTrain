@@ -1,72 +1,88 @@
 import './styles.css';
-import {
-  Button,
-  Card,
-  ErrorMessage,
-  LoadingSpinner,
-  Navbar,
-  PageContainer,
-  TextInput,
-} from './components';
+import { useEffect, useState } from 'react';
+import { Button, LoadingSpinner, Navbar, PageContainer } from './components';
+import { LoginPage, RegisterPage } from './pages';
+import { getCurrentUser, login, register } from './services';
+import type { AuthResult, AuthUser } from './types';
 
-// Provide the initial application shell until feature routes are implemented.
 export function App() {
+  const [path, setPath] = useState(window.location.pathname);
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+
+  useEffect(() => {
+    const handlePopState = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', handlePopState);
+
+    const token = localStorage.getItem('transylvania_train_auth');
+    if (!token) {
+      setAuthReady(true);
+      return () => window.removeEventListener('popstate', handlePopState);
+    }
+
+    getCurrentUser(token)
+      .then(setUser)
+      .catch(() => localStorage.removeItem('transylvania_train_auth'))
+      .finally(() => setAuthReady(true));
+
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  function navigate(nextPath: string) {
+    window.history.pushState({}, '', nextPath);
+    setPath(nextPath);
+  }
+
+  function completeAuthentication(result: AuthResult) {
+    localStorage.setItem('transylvania_train_auth', result.token);
+    setUser(result.user);
+    navigate('/');
+  }
+
+  function logout() {
+    localStorage.removeItem('transylvania_train_auth');
+    setUser(null);
+    navigate('/');
+  }
+
+  if (!authReady) {
+    return (
+      <>
+        <Navbar />
+        <PageContainer className="app-shell">
+          <LoadingSpinner label="Checking your session" />
+        </PageContainer>
+      </>
+    );
+  }
+
   return (
     <>
-      <Navbar />
-      <PageContainer className="app-shell">
-        <p className="eyebrow">Train reservations</p>
-        <h1>Welcome to TransylvaniaTrain</h1>
-        <p>
-          The application foundation is ready. Reservation and administration
-          features will be added through the planned frontend modules.
-        </p>
-        <section aria-labelledby="button-demo-title">
-          <h2 id="button-demo-title">Button components</h2>
-          <div className="button-demo">
-            <Button>Reserve a seat</Button>
-            <Button variant="secondary">View details</Button>
-            <Button variant="danger" size="small">
-              Cancel reservation
-            </Button>
-            <Button variant="ghost" size="large">
-              Learn more
-            </Button>
-            <Button loading>Processing</Button>
-          </div>
-        </section>
-        <section aria-labelledby="spinner-demo-title">
-          <h2 id="spinner-demo-title">Loading spinner</h2>
-          <LoadingSpinner label="Loading reservations" />
-        </section>
-        <section aria-labelledby="form-demo-title">
-          <h2 id="form-demo-title">Form components</h2>
-          <TextInput
-            id="email-preview"
-            name="email"
-            label="Email address"
-            type="email"
-            placeholder="you@example.com"
-          />
-          <ErrorMessage
-            label="Reservation unavailable"
-            message="Please choose another departure."
-          />
-        </section>
-        <section aria-labelledby="card-demo-title">
-          <h2 id="card-demo-title">Card components</h2>
-          <div className="card-demo">
-            <Card title="Castle Shuttle 1">
-              <p>Next departure: 08:00</p>
-              <Button>View train</Button>
-            </Card>
-            <Card title="My reservation">
-              <p>Seat 12 · Confirmed</p>
-              <Button variant="secondary">View reservation</Button>
-            </Card>
-          </div>
-        </section>
-      </PageContainer>
+      <Navbar
+        isAuthenticated={Boolean(user)}
+        isAdmin={user?.role === 'ADMIN'}
+        userName={user ? `${user.firstName} ${user.lastName}` : undefined}
+        onLogout={logout}
+      />
+      {path === '/login' ? (
+        <LoginPage onLogin={completeAuthentication} login={login} />
+      ) : path === '/register' ? (
+        <RegisterPage onRegister={completeAuthentication} register={register} />
+      ) : (
+        <PageContainer className="app-shell">
+          <p className="eyebrow">Train reservations</p>
+          <h1>Welcome to TransylvaniaTrain</h1>
+          {user ? (
+            <p>
+              Signed in as {user.firstName}. Your account is ready for booking
+              reservations.
+            </p>
+          ) : (
+            <p>Explore train schedules and sign in to reserve your seat.</p>
+          )}
+          <Button onClick={() => navigate('/book')}>Reserve a seat</Button>
+        </PageContainer>
+      )}
     </>
   );
 }

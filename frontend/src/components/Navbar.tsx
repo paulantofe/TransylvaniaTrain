@@ -5,6 +5,7 @@ export interface NavbarProps {
   isAuthenticated?: boolean;
   isAdmin?: boolean;
   userName?: string;
+  onLogout?: () => void;
 }
 
 // Render global navigation from authentication state supplied by the application.
@@ -12,6 +13,7 @@ export function Navbar({
   isAuthenticated = false,
   isAdmin = false,
   userName,
+  onLogout,
 }: NavbarProps) {
   const [isCompact, setIsCompact] = useState(false);
   const [activePath, setActivePath] = useState(window.location.pathname);
@@ -149,9 +151,13 @@ export function Navbar({
                 <span className="navbar__user" title={userName}>
                   {userName || 'Account'}
                 </span>
-                <a className="navbar__link navbar__link--action" href="/logout">
+                <button
+                  className="navbar__link navbar__link--action navbar__logout"
+                  type="button"
+                  onClick={onLogout}
+                >
                   Log out
-                </a>
+                </button>
               </>
             ) : (
               <>

@@ -104,6 +104,12 @@ export async function createUser(input: CreateUserInput) {
             400,
         );
     }
+    if (!isValidEmail(email)) {
+        throw new AppError('Enter a valid email address.', 400);
+    }
+    if (input.password.length < 8) {
+        throw new AppError('Password must be at least 8 characters long.', 400);
+    }
 
     const passwordHash = await hashPassword(input.password);
 
@@ -154,12 +160,18 @@ export async function updateUser(id: string, input: UpdateUserInput) {
         if (!email) {
             throw new AppError('Email cannot be empty.', 400);
         }
+        if (!isValidEmail(email)) {
+            throw new AppError('Enter a valid email address.', 400);
+        }
         data.email = email;
     }
 
     if (input.password !== undefined) {
         if (!input.password) {
             throw new AppError('Password cannot be empty.', 400);
+        }
+        if (input.password.length < 8) {
+            throw new AppError('Password must be at least 8 characters long.', 400);
         }
         data.passwordHash = await hashPassword(input.password);
     }
@@ -227,6 +239,10 @@ export async function verifyUserPassword(email: string, password: string) {
 
     const { passwordHash: _, ...publicUser } = user;
     return publicUser;
+}
+
+function isValidEmail(email: string) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 async function hashPassword(password: string) {
