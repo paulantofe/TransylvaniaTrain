@@ -1,7 +1,7 @@
 import './styles.css';
 import { useEffect, useState } from 'react';
 import { Button, LoadingSpinner, Navbar, PageContainer } from './components';
-import { LoginPage, RegisterPage } from './pages';
+import { ContactPage, LoginPage, RegisterPage } from './pages';
 import { getCurrentUser, login, register } from './services';
 import type { AuthResult, AuthUser } from './types';
 
@@ -68,6 +68,8 @@ export function App() {
         <LoginPage onLogin={completeAuthentication} login={login} />
       ) : path === '/register' ? (
         <RegisterPage onRegister={completeAuthentication} register={register} />
+      ) : path === '/contact' ? (
+        <ContactPage />
       ) : (
         <PageContainer className="app-shell">
           <p className="eyebrow">Train reservations</p>
