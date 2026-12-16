@@ -32,7 +32,7 @@ function getErrorMessage(error: unknown, fallback: string) {
 export function ManageTrainsPage({ token }: ManageTrainsPageProps) {
   const [trains, setTrains] = useState<Train[]>([]);
   const [name, setName] = useState('');
-  const [seatNumbers, setSeatNumbers] = useState('');
+  const [seatCount, setSeatCount] = useState('');
   const [editing, setEditing] = useState<EditingTrain | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -64,15 +64,14 @@ export function ManageTrainsPage({ token }: ManageTrainsPageProps) {
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     clearFeedback();
-    const seats = seatNumbers
-      .split(/[\s,]+/)
-      .map((seat) => seat.trim())
-      .filter(Boolean);
-
-    if (new Set(seats).size !== seats.length) {
-      setError('Seat numbers must be unique.');
+    const parsedSeatCount = Number.parseInt(seatCount, 10);
+    if (!Number.isInteger(parsedSeatCount) || parsedSeatCount < 1) {
+      setError('Seat count must be a positive whole number.');
       return;
     }
+    const seats = Array.from({ length: parsedSeatCount }, (_, index) =>
+      String(index + 1),
+    );
 
     setSaving(true);
     try {
@@ -84,7 +83,7 @@ export function ManageTrainsPage({ token }: ManageTrainsPageProps) {
         [...current, train].sort((a, b) => a.name.localeCompare(b.name)),
       );
       setName('');
-      setSeatNumbers('');
+      setSeatCount('');
       setSuccess(`Train "${train.name}" was added.`);
     } catch (caughtError) {
       setError(getErrorMessage(caughtError, 'Could not add the train.'));
@@ -190,12 +189,15 @@ export function ManageTrainsPage({ token }: ManageTrainsPageProps) {
             required
           />
           <TextInput
-            id="train-seats"
-            name="seatNumbers"
-            label="Seat numbers"
-            value={seatNumbers}
-            onChange={(event) => setSeatNumbers(event.target.value)}
-            placeholder="1, 2, 3, 4"
+            id="train-seat-count"
+            name="seatCount"
+            label="Seat count"
+            type="number"
+            min={1}
+            step={1}
+            value={seatCount}
+            onChange={(event) => setSeatCount(event.target.value)}
+            placeholder="40"
             required
           />
           <Button type="submit" loading={saving}>
