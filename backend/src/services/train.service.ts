@@ -15,6 +15,7 @@ export type CreateTrainInput = {
 export type UpdateTrainInput = {
   name?: string;
   status?: TrainStatus;
+  seatCount?: number;
 };
 
 const trainDetails = {
@@ -40,10 +41,20 @@ export async function listTrains(filters: TrainFilters = {}) {
     where.status = filters.status;
   }
 
-  return prisma.train.findMany({
+  const trains = await prisma.train.findMany({
     where,
     orderBy: { name: 'asc' },
+    include: {
+      _count: {
+        select: { seats: true },
+      },
+    },
   });
+
+  return trains.map(({ _count, ...train }) => ({
+    ...train,
+    seatCount: _count.seats,
+  }));
 }
 
 export async function getTrainById(id: string) {
@@ -90,15 +101,49 @@ export async function updateTrain(id: string, input: UpdateTrainInput) {
     data.status = input.status;
   }
 
-  if (Object.keys(data).length === 0) {
+  if (input.seatCount !== undefined) {
+    if (!Number.isInteger(input.seatCount) || input.seatCount < 1) {
+      throw new AppError('Seat count must be a positive whole number.', 400);
+    }
+  }
+
+  if (Object.keys(data).length === 0 && input.seatCount === undefined) {
     throw new AppError('At least one train field must be provided.', 400);
   }
 
   try {
-    return await prisma.train.update({
-      where: { id },
-      data,
-      include: trainDetails,
+    return await prisma.$transaction(async (transaction) => {
+      const currentTrain = await transaction.train.findUnique({
+        where: { id },
+        include: {
+          seats: {
+            include: {
+              _count: {
+                select: { reservations: true },
+              },
+            },
+          },
+        },
+      });
+
+      if (!currentTrain) {
+        throw new AppError('Train not found.', 404);
+      }
+
+      if (input.seatCount !== undefined) {
+        await resizeSeats(
+          transaction,
+          currentTrain.id,
+          currentTrain.seats,
+          input.seatCount,
+        );
+      }
+
+      return transaction.train.update({
+        where: { id },
+        data,
+        include: trainDetails,
+      });
     });
   } catch (error) {
     if (
@@ -109,6 +154,60 @@ export async function updateTrain(id: string, input: UpdateTrainInput) {
     }
 
     throw error;
+  }
+}
+
+async function resizeSeats(
+  transaction: Prisma.TransactionClient,
+  trainId: string,
+  currentSeats: Array<{
+    id: string;
+    trainId: string;
+    seatNumber: string;
+    _count: { reservations: number };
+  }>,
+  seatCount: number,
+) {
+  const seats = [...currentSeats].sort((first, second) =>
+    first.seatNumber.localeCompare(second.seatNumber, undefined, {
+      numeric: true,
+    }),
+  );
+
+  if (seatCount < seats.length) {
+    const seatsToRemove = seats.slice(seatCount);
+    if (seatsToRemove.some((seat) => seat._count.reservations > 0)) {
+      throw new AppError(
+        'Cannot reduce the seat count because seats to be removed have reservations.',
+        409,
+      );
+    }
+
+    await transaction.seat.deleteMany({
+      where: { id: { in: seatsToRemove.map((seat) => seat.id) } },
+    });
+    return;
+  }
+
+  if (seatCount > seats.length) {
+    const existingNumbers = new Set(seats.map((seat) => seat.seatNumber));
+    const newSeatNumbers: string[] = [];
+    let nextSeatNumber = 1;
+
+    while (seats.length + newSeatNumbers.length < seatCount) {
+      const seatNumber = String(nextSeatNumber);
+      if (!existingNumbers.has(seatNumber)) {
+        newSeatNumbers.push(seatNumber);
+      }
+      nextSeatNumber += 1;
+    }
+
+    await transaction.seat.createMany({
+      data: newSeatNumbers.map((seatNumber) => ({
+        trainId,
+        seatNumber,
+      })),
+    });
   }
 }
 

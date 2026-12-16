@@ -71,6 +71,10 @@ export async function updateTrain(
       input.status = readStatus(body.status, 'status');
     }
 
+    if (body.seatCount !== undefined) {
+      input.seatCount = readPositiveInteger(body.seatCount, 'seatCount');
+    }
+
     const train = await trainService.updateTrain(
       readRouteParam(request.params.id),
       input,
@@ -159,6 +163,14 @@ function readRequiredString(value: unknown, field: string) {
 function readRequiredStringArray(value: unknown, field: string) {
   if (!Array.isArray(value) || value.some((item) => typeof item !== 'string')) {
     throw new AppError(`${field} must be an array of strings.`, 400);
+  }
+
+  return value;
+}
+
+function readPositiveInteger(value: unknown, field: string) {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
+    throw new AppError(`${field} must be a positive whole number.`, 400);
   }
 
   return value;

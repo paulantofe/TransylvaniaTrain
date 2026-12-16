@@ -23,6 +23,7 @@ interface EditingTrain {
   id: string;
   name: string;
   status: TrainStatus;
+  seatCount: string;
 }
 
 function getErrorMessage(error: unknown, fallback: string) {
@@ -96,11 +97,17 @@ export function ManageTrainsPage({ token }: ManageTrainsPageProps) {
     event.preventDefault();
     if (!editing) return;
     clearFeedback();
+    const parsedSeatCount = Number(editing.seatCount);
+    if (!Number.isInteger(parsedSeatCount) || parsedSeatCount < 1) {
+      setError('Seat count must be a positive whole number.');
+      return;
+    }
     setBusyTrainId(editing.id);
     try {
       const train = await updateTrain(token, editing.id, {
         name: editing.name.trim(),
         status: editing.status,
+        seatCount: parsedSeatCount,
       });
       setTrains((current) =>
         current
@@ -250,6 +257,22 @@ export function ManageTrainsPage({ token }: ManageTrainsPageProps) {
                       <option value="MAINTENANCE">Maintenance</option>
                       <option value="INACTIVE">Inactive</option>
                     </select>
+                    <TextInput
+                      id={`seat-count-${train.id}`}
+                      name="seatCount"
+                      label="Seat count"
+                      type="number"
+                      min={1}
+                      step={1}
+                      value={editing.seatCount}
+                      onChange={(event) =>
+                        setEditing({
+                          ...editing,
+                          seatCount: event.target.value,
+                        })
+                      }
+                      required
+                    />
                     <div className="button-demo">
                       <Button type="submit" loading={busyTrainId === train.id}>
                         Save changes
@@ -275,7 +298,9 @@ export function ManageTrainsPage({ token }: ManageTrainsPageProps) {
                           {train.status.toLowerCase()}
                         </span>
                       </div>
-                      <p>{train.seats?.length ?? '—'} seats</p>
+                      <p>
+                        {train.seats?.length ?? train.seatCount ?? '—'} seats
+                      </p>
                     </div>
                     <div className="button-demo">
                       <Button
@@ -286,6 +311,9 @@ export function ManageTrainsPage({ token }: ManageTrainsPageProps) {
                             id: train.id,
                             name: train.name,
                             status: train.status,
+                            seatCount: String(
+                              train.seats?.length ?? train.seatCount ?? '',
+                            ),
                           })
                         }
                         disabled={busyTrainId === train.id}

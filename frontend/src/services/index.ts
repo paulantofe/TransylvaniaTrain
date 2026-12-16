@@ -83,7 +83,7 @@ export function createTrain(
 export function updateTrain(
   token: string,
   id: string,
-  input: { name?: string; status?: TrainStatus },
+  input: { name?: string; status?: TrainStatus; seatCount?: number },
 ) {
   return request<Train>(
     `/api/trains/${id}`,

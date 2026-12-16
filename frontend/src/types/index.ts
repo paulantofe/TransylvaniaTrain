@@ -23,6 +23,7 @@ export interface Train {
   status: TrainStatus;
   createdAt: string;
   updatedAt: string;
+  seatCount?: number;
   seats?: TrainSeat[];
   departures?: TrainDeparture[];
 }
