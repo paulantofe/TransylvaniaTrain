@@ -626,6 +626,49 @@ p {
   width: 1em;
 }
 
+.loading-spinner {
+  align-items: center;
+  color: var(--color-secondary);
+  display: inline-flex;
+  gap: 0.6rem;
+  justify-content: center;
+}
+
+.loading-spinner__icon {
+  animation: loading-spinner-spin 700ms linear infinite;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+  border-right-color: transparent;
+  display: inline-block;
+  flex: 0 0 auto;
+  height: 1.5rem;
+  width: 1.5rem;
+}
+
+.loading-spinner__label {
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+
+.loading-spinner--small .loading-spinner__icon {
+  border-width: 2px;
+  height: 1rem;
+  width: 1rem;
+}
+
+.loading-spinner--large .loading-spinner__icon {
+  border-width: 4px;
+  height: 2.5rem;
+  width: 2.5rem;
+}
+
+@keyframes loading-spinner-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @keyframes button-spin {
   to {
     transform: rotate(360deg);
@@ -634,7 +677,8 @@ p {
 
 @media (prefers-reduced-motion: reduce) {
   .button,
-  .button__spinner {
+  .button__spinner,
+  .loading-spinner__icon {
     animation: none;
     transition: none;
   }

@@ -1,5 +1,5 @@
 import './styles.css';
-import { Button, Card, Navbar } from './components';
+import { Button, Card, LoadingSpinner, Navbar } from './components';
 
 // Provide the initial application shell until feature routes are implemented.
 export function App() {
@@ -26,6 +26,10 @@ export function App() {
             </Button>
             <Button loading>Processing</Button>
           </div>
+        </section>
+        <section aria-labelledby="spinner-demo-title">
+          <h2 id="spinner-demo-title">Loading spinner</h2>
+          <LoadingSpinner label="Loading reservations" />
         </section>
         <section aria-labelledby="card-demo-title">
           <h2 id="card-demo-title">Card components</h2>
