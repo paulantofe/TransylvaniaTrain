@@ -8,9 +8,11 @@ import {
   PageContainer,
 } from './components';
 import {
+  AboutFortressPage,
   ContactPage,
   LoginPage,
   ManageTrainsPage,
+  PricesPage,
   RegisterPage,
 } from './pages';
 import { getCurrentUser, login, register } from './services';
@@ -99,6 +101,10 @@ export function App() {
         )
       ) : path === '/contact' ? (
         <ContactPage />
+      ) : path === '/prices' ? (
+        <PricesPage />
+      ) : path === '/about-fortress' ? (
+        <AboutFortressPage />
       ) : (
         <PageContainer className="app-shell">
           <p className="eyebrow">Train reservations</p>
