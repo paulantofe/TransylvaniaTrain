@@ -476,6 +476,86 @@ p {
   margin: 3rem 0 1rem;
 }
 
+.page-container {
+  margin: 0 auto;
+  max-width: 72rem;
+  padding: 2rem;
+  width: 100%;
+}
+
+.text-input {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.text-input__label {
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.text-input__control {
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 0.65rem;
+  color: var(--color-text);
+  font: inherit;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.8rem;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+  width: 100%;
+}
+
+.text-input__control:focus {
+  border-color: var(--color-secondary);
+  box-shadow: 0 0 0 3px rgb(47 93 80 / 18%);
+  outline: none;
+}
+
+.text-input__control:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.error-message {
+  align-items: flex-start;
+  background: rgb(179 38 30 / 8%);
+  border: 1px solid rgb(179 38 30 / 30%);
+  border-radius: 0.75rem;
+  color: var(--color-error);
+  display: flex;
+  gap: 0.45rem;
+  padding: 0.8rem 1rem;
+}
+
+.error-message--small {
+  font-size: 0.82rem;
+  padding: 0.55rem 0.75rem;
+}
+
+.error-message--large {
+  font-size: 1.1rem;
+  padding: 1rem 1.2rem;
+}
+
+.error-message__label {
+  flex: 0 0 auto;
+}
+
+.error-message__content {
+  color: var(--color-text);
+}
+
+.error-message--full-page {
+  align-items: center;
+  justify-content: center;
+  margin: 2rem auto;
+  max-width: 42rem;
+  min-height: 12rem;
+}
+
 .button-demo {
   align-items: center;
   display: flex;

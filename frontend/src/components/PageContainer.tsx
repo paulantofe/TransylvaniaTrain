@@ -1,12 +1,27 @@
-// Page Container Component
-/*
- * Purpose: Provide a reusable container for page content. It sets consistent styling and layout for different sections of the application.
- * Examples: - main content area for a page
-             - section wrapper for specific content blocks
- * Inputs: - children: React.ReactNode indicating the content inside the container
-           - maxWidth?: string indicating the maximum width of the container
-           - className?: string indicating optional CSS classes for the container
- * Note: this component should be purely presentational and not handle application logic. The data is received from the parent component.
- */
+import type { HTMLAttributes, ReactNode } from 'react';
 
-export function PageContainer() {}
+export interface PageContainerProps
+  extends HTMLAttributes<HTMLElement> {
+  children: ReactNode;
+  maxWidth?: string;
+}
+
+export function PageContainer({
+  children,
+  maxWidth,
+  className = '',
+  style,
+  ...props
+}: PageContainerProps) {
+  const classes = ['page-container', className].filter(Boolean).join(' ');
+
+  return (
+    <main
+      className={classes}
+      style={{ ...style, ...(maxWidth ? { maxWidth } : {}) }}
+      {...props}
+    >
+      {children}
+    </main>
+  );
+}

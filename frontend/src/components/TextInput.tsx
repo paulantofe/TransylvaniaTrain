@@ -1,19 +1,25 @@
-// Text Input Component
-/*
- * Purpose: Provide a reusable text input component for forms and user input.
- * Examples: - username input field
-             - password input field
-             - email input field
- * Inputs: - id: string indicating the unique identifier for the input
-           - name: string indicating the name of the input
-           - label: string indicating the label text for the input
-           - type: string indicating the type of the input (e.g., text, password, email)
-           - value: string indicating the current value of the input
-           - onChange: Action executed when the input value changes
-           - placeholder?: string indicating the placeholder text
-           - disabled?: boolean indicating if the input is disabled
-           - className?: string indicating optional CSS classes for the input
- * Note: this component should be purely presentational and not handle application logic. The data is received from the parent component.
- */
+import { forwardRef, type InputHTMLAttributes } from 'react';
 
-export function TextInput() {}
+export interface TextInputProps
+  extends InputHTMLAttributes<HTMLInputElement> {
+  label: string;
+}
+
+export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
+  ({ label, id, className = '', ...props }, ref) => {
+    const classes = ['text-input__control', className]
+      .filter(Boolean)
+      .join(' ');
+
+    return (
+      <div className="text-input">
+        <label className="text-input__label" htmlFor={id}>
+          {label}
+        </label>
+        <input ref={ref} id={id} className={classes} {...props} />
+      </div>
+    );
+  },
+);
+
+TextInput.displayName = 'TextInput';

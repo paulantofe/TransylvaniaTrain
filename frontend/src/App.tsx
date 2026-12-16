@@ -1,12 +1,20 @@
 import './styles.css';
-import { Button, Card, LoadingSpinner, Navbar } from './components';
+import {
+  Button,
+  Card,
+  ErrorMessage,
+  LoadingSpinner,
+  Navbar,
+  PageContainer,
+  TextInput,
+} from './components';
 
 // Provide the initial application shell until feature routes are implemented.
 export function App() {
   return (
     <>
       <Navbar />
-      <main className="app-shell">
+      <PageContainer className="app-shell">
         <p className="eyebrow">Train reservations</p>
         <h1>Welcome to TransylvaniaTrain</h1>
         <p>
@@ -31,6 +39,20 @@ export function App() {
           <h2 id="spinner-demo-title">Loading spinner</h2>
           <LoadingSpinner label="Loading reservations" />
         </section>
+        <section aria-labelledby="form-demo-title">
+          <h2 id="form-demo-title">Form components</h2>
+          <TextInput
+            id="email-preview"
+            name="email"
+            label="Email address"
+            type="email"
+            placeholder="you@example.com"
+          />
+          <ErrorMessage
+            label="Reservation unavailable"
+            message="Please choose another departure."
+          />
+        </section>
         <section aria-labelledby="card-demo-title">
           <h2 id="card-demo-title">Card components</h2>
           <div className="card-demo">
@@ -44,7 +66,7 @@ export function App() {
             </Card>
           </div>
         </section>
-      </main>
+      </PageContainer>
     </>
   );
 }
