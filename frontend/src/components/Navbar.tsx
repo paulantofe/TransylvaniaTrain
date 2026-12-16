@@ -206,7 +206,7 @@ export function Navbar({
                 activePath === '/about-fortress' ? 'page' : undefined
               }
             >
-              About the Fortress
+              About the Citadel
             </a>
             <a
               className={linkClass('/contact', 'navbar__secondary-link')}
