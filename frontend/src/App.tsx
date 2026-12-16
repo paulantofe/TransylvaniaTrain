@@ -9,6 +9,7 @@ import {
 } from './components';
 import {
   AboutFortressPage,
+  BookPage,
   ContactPage,
   LoginPage,
   ManageTrainsPage,
@@ -99,6 +100,11 @@ export function App() {
             />
           </PageContainer>
         )
+        ) : path === '/book' ? (
+   <BookPage
+     user={user}
+     token={localStorage.getItem('transylvania_train_auth')}
+   />
       ) : path === '/contact' ? (
         <ContactPage />
       ) : path === '/prices' ? (
